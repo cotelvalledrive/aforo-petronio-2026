@@ -1,0 +1,11 @@
+{
+  "name": "Aforo Parque de la Caña",
+  "short_name": "Aforo Caña",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1a14",
+  "theme_color": "#1d1a14",
+  "description": "Conteo en la puerta, muestreo fotográfico de control y encuestas de reingreso para el aforo del evento en el Parque de la Caña."
+}
