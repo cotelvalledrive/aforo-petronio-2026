@@ -102,7 +102,7 @@
 <div class="panel active" id="panel-puerta">
   <div class="card">
     <h2>Conteo por ratos</h2>
-    <div class="hint">Párate en una puerta, toca <strong>Empezar</strong> y marca +1 por cada persona que pase durante unos 10 minutos. Luego toca <strong>Terminar</strong>. La app calcula el resto del día.</div>
+    <div class="hint">Párate en la entrada, toca <strong>Empezar</strong> y marca +1 por cada persona que entre durante <strong>5 minutos</strong> (el reloj se pone verde). Luego toca <strong>Terminar</strong>. Repite cada 15 minutos (por ejemplo a las :00, :15, :30 y :45). La app calcula el resto de cada hora y su margen de error.</div>
 
     <div id="idleBox">
       <label>¿Dónde vas a contar?</label>
@@ -131,7 +131,7 @@
     <div class="stat-grid">
       <div><div class="v" id="liveIn">–</div><div class="l">entradas</div></div>
       <div><div class="v" id="liveOut">–</div><div class="l">salidas</div></div>
-      <div><div class="v" id="liveOcc">–</div><div class="l">adentro ahora</div></div>
+      <div><div class="v" id="liveOcc">–</div><div class="l">adentro ahora (aprox.)</div></div>
     </div>
     <div class="bar" id="capBar"><div></div></div>
     <div class="hint" id="capText"></div>
@@ -158,7 +158,7 @@
     <h2>Conteos de la jornada</h2>
     <select id="flowDayFilter" onchange="renderFlowLog()"></select>
     <canvas id="flowChart" style="width:100%; height:190px; margin-top:10px"></canvas>
-    <div class="hint">Verde: personas adentro (estimado con entradas − salidas). Roja punteada: capacidad máxima.</div>
+    <div class="hint">Verde: personas adentro, aproximado (los que entraron en las últimas horas de duración promedio; si cuentas salidas, entradas − salidas). Roja punteada: capacidad máxima.</div>
     <table style="margin-top:10px">
       <thead><tr><th>Hora</th><th>Puerta</th><th class="num">Min</th><th class="num">Personas</th><th class="num">Por hora</th><th></th></tr></thead>
       <tbody id="flowLogBody"></tbody>
@@ -173,21 +173,18 @@
     <h2>Datos del día de las encuestadoras</h2>
     <div class="hint">Al final de cada jornada, las encuestadoras te pasan estos datos. Si cada una te da los suyos por separado, guarda una fila por encuestadora y la app los junta.</div>
     <ol class="steps">
-      <li>«¿Cuántas veces ha entrado hoy al parque, contando esta?»</li>
-      <li>«¿Ya había venido otro día a este Petronio, o hoy es su primer día?»</li>
-      <li>«¿A qué hora llegó hoy?» y «¿A qué hora cree que se va a ir?» (opcional)</li>
+      <li>Cuántas encuestas hicieron.</li>
+      <li>Duración promedio adentro del parque, en horas.</li>
+      <li>Promedio de días que viene cada persona a este Petronio (entre 1 y 3).</li>
     </ol>
     <div class="row">
       <div><label>Jornada</label><input type="date" id="svDay"></div>
-      <div><label>Encuestas hechas</label><input type="number" id="svN" min="1" placeholder="Ej. 120"></div>
+      <div><label>Encuestas hechas</label><input type="number" id="svN" min="1" placeholder="Ej. 100"></div>
     </div>
-    <label>Promedio de veces que entraron hoy (pregunta 1)</label>
-    <input type="number" id="svEntries" step="0.01" min="1" placeholder="Ej. 1.15">
-    <label>¿Cuántos dijeron que hoy es su primer día? (pregunta 2)</label>
-    <input type="number" id="svFirst" min="0" placeholder="Ej. 70">
-    <div class="hint">El día 1 del evento no hace falta: todos están en su primer día.</div>
-    <label>Permanencia promedio en horas (pregunta 3, opcional)</label>
-    <input type="number" id="svHours" step="0.1" min="0" placeholder="Ej. 3.5">
+    <label>Duración promedio adentro (horas)</label>
+    <input type="number" id="svHours" step="0.1" min="0" placeholder="Ej. 3">
+    <label>Promedio de días que viene al festival</label>
+    <input type="number" id="svDays" step="0.01" min="1" placeholder="Ej. 1.85">
     <button onclick="addDaySurvey()">Guardar datos del día</button>
     <div class="status" id="svStatus"></div>
   </div>
@@ -195,13 +192,13 @@
   <div class="card">
     <h2>Encuestas por jornada</h2>
     <table>
-      <thead><tr><th>Jornada</th><th class="num">n</th><th class="num">Veces</th><th class="num">1er día</th><th class="num">Horas</th></tr></thead>
+      <thead><tr><th>Jornada</th><th class="num">Encuestas</th><th class="num">Horas</th><th class="num">Días</th></tr></thead>
       <tbody id="svDayBody"></tbody>
     </table>
     <div class="empty" id="svDayEmpty">Sin encuestas todavía.</div>
     <h3>Filas guardadas</h3>
     <table>
-      <thead><tr><th>Jornada</th><th class="num">n</th><th class="num">Veces</th><th class="num">1er día</th><th class="num">Horas</th><th></th></tr></thead>
+      <thead><tr><th>Jornada</th><th class="num">Encuestas</th><th class="num">Horas</th><th class="num">Días</th><th></th></tr></thead>
       <tbody id="svRecBody"></tbody>
     </table>
   </div>
@@ -221,12 +218,17 @@
   <div class="card">
     <h2>Cómo se calcula</h2>
     <div class="hint">
-      <strong>Entradas del día.</strong> Cada conteo da un ritmo (personas por minuto). Entre un conteo y el siguiente, la app supone que el ritmo cambia de forma pareja. Antes del primer conteo y después del último, usa el ritmo más cercano. Ese ritmo se suma desde la apertura hasta el cierre. Las salidas se calculan igual.<br>
-      <strong>Personas adentro</strong> = ocupación inicial + entradas estimadas hasta esa hora − salidas estimadas hasta esa hora.<br>
-      <strong>Personas distintas del día</strong> = entradas ÷ promedio de veces que cada persona entró.<br>
-      <strong>Nuevos en el evento</strong> = personas del día × % que dice que es su primer día. El día 1, todos son nuevos.<br>
-      <strong>Asistentes únicos del evento</strong> = suma de los nuevos de cada jornada.<br>
-      El rango de los nuevos y de los únicos viene solo de la encuesta (intervalo de Wilson al 95%). El error por contar a ratos no tiene rango. Para controlarlo, mira la <strong>cobertura</strong> (qué parte del horario contaste) y los avisos de huecos sin contar.
+      <strong>1. Entradas de cada hora.</strong> Se juntan los conteos que hiciste en esa hora: personas contadas ÷ minutos contados × minutos que estuvo abierta esa hora. Ejemplo: contaste 100 y 140 en dos ratos de 5 minutos → 240 ÷ 10 × 60 = 1.440. Si en una hora no contaste, se usa el ritmo de los conteos de antes y de después (la hora sale marcada «sin conteo»).<br>
+      <strong>2. Irregularidad de cada hora.</strong> Si en una hora hay 2 conteos o más, se mide qué tan distintos fueron entre sí (varianza ÷ promedio²). Con dos conteos a y b: (a − b)² ÷ (2 × promedio²).<br>
+      <strong>3. Irregularidad global.</strong> Promedio de la irregularidad de todas las horas con 2 conteos o más, de ese día.<br>
+      <strong>4. Error de cada hora (%)</strong> = √(irregularidad) × √((1 − n ÷ N) ÷ n). n = ratos de 5 minutos que contaste; N = ratos de 5 minutos que tiene la hora (12). Se usa la irregularidad mayor entre la de esa hora y la global, para no quedarse corto. Una hora sin conteo se trata como si tuviera un solo rato contado.<br>
+      <strong>5. Intervalo</strong> = estimado ± 2 × error.<br>
+      <strong>6. Entradas del día</strong> = suma de las horas. Su error = √(suma de los errores de cada hora al cuadrado).<br>
+      <strong>7. Personas del día</strong> = entradas del día (cada entrada cuenta como una persona).<br>
+      <strong>8. Asistentes únicos del día</strong> = personas del día ÷ promedio de días que viene cada persona (encuesta). El error de la encuesta es √((promedio − 1) × (días del evento − promedio) ÷ encuestas) ÷ promedio: es la mayor dispersión posible para ese promedio, así el error queda del lado seguro. Se junta con el del conteo: √(error del conteo² + error de la encuesta²), en %.<br>
+      <strong>9. Los 3 días.</strong> Se suman los días. El error = √(error día 1² + error día 2² + error día 3²), porque cada día se midió por separado.<br>
+      <strong>Personas adentro (aprox.)</strong> = los que entraron durante las últimas horas de duración promedio (encuesta del día; si todavía no está, la del día anterior o la duración supuesta de Evento). Si cuentas salidas, se usa entradas − salidas.<br>
+      <strong>Advertencia:</strong> dividir por el promedio de días tiende a dar un poco menos de únicos, porque quien viene más días tiene más chances de ser encuestado.
     </div>
   </div>
 </div>
@@ -243,6 +245,9 @@
       <div><label>Capacidad máxima autorizada (personas)</label><input type="number" id="cfgCapacity" min="0" placeholder="Ej. 15000"></div>
       <div><label>Alertar al llegar a (%)</label><input type="number" id="cfgAlertPct" min="1" max="100" value="90"></div>
     </div>
+    <label>Duración supuesta adentro (horas)</label>
+    <input type="number" id="cfgStay" step="0.1" min="0" placeholder="Ej. 3">
+    <div class="hint">Se usa para calcular cuántos hay adentro durante el día, mientras no tengas la duración de las encuestas.</div>
     <div class="hint">Las horas entre la medianoche y las 5:00 a. m. se suman a la jornada del día anterior.</div>
   </div>
 
@@ -301,6 +306,9 @@ const KEY_PREFIX = 'cana_';          // claves propias: no se mezclan con las de
 const DAY_CUTOFF_HOUR = 5;           // antes de esta hora, el registro pertenece a la jornada anterior
 const GRID_MIN = 5;                  // resolución de la curva estimada (minutos)
 const GAP_WARN_MIN = 90;             // avisar si pasa más de esto sin contar una puerta
+const BLOCK_MIN = 5;                 // duración de cada conteo (minutos)
+const NEXT_COUNT_MIN = 15;           // cada cuánto empezar un conteo
+const Z = 2;                         // intervalo = estimado ± 2 × error
 
 const DEFAULT_CONFIG = {
   name: 'Petronio Álvarez — Parque de la Caña',
@@ -427,6 +435,7 @@ function renderEventConfig() {
   document.getElementById('cfgVenue').value = eventCfg.venue || '';
   document.getElementById('cfgCapacity').value = eventCfg.capacity || '';
   document.getElementById('cfgAlertPct').value = eventCfg.alertPct || 90;
+  document.getElementById('cfgStay').value = eventCfg.stayHours || '';
   document.getElementById('cfgDays').innerHTML = eventCfg.days.map((d, i) => `
     <div class="zone-row" style="display:block">
       <div class="row" style="align-items:end">
@@ -482,6 +491,7 @@ function saveEventConfig() {
   eventCfg.venue = document.getElementById('cfgVenue').value.trim();
   eventCfg.capacity = parseInt(document.getElementById('cfgCapacity').value, 10) || 0;
   eventCfg.alertPct = parseInt(document.getElementById('cfgAlertPct').value, 10) || 90;
+  eventCfg.stayHours = parseFloat(document.getElementById('cfgStay').value) || 0;
   eventCfg.days = days;
   deviceLabel = document.getElementById('cfgDevice').value.trim();
   saveKey('deviceLabel', deviceLabel);
@@ -524,7 +534,7 @@ function stopFlow() {
   const end = new Date();
   const start = new Date(running.startTs);
   const minutes = (end - start) / 60000;
-  if (minutes < 1) { status.textContent = 'Cuenta al menos 1 minuto (lo ideal son 10) antes de terminar.'; status.className = 'status error'; return; }
+  if (minutes < 1) { status.textContent = 'Cuenta al menos 1 minuto (lo ideal son 5) antes de terminar.'; status.className = 'status error'; return; }
   if (minutes > 120 && !confirm(`Este conteo lleva ${fmtDur(minutes)}. ¿Seguro que estuviste contando todo ese tiempo? Si no, cancela y regístralo a mano con las horas reales.`)) return;
   const p = pointById(running.pointId) || { name: running.pointId, kind: 'entrada' };
   const rec = {
@@ -559,7 +569,7 @@ function tickTimer() {
   const s = Math.max(0, Math.floor((Date.now() - new Date(running.startTs)) / 1000));
   const el = document.getElementById('runTimer');
   el.textContent = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-  el.style.color = s >= 600 ? 'var(--accent)' : '';
+  el.style.color = s >= BLOCK_MIN * 60 ? 'var(--accent)' : '';
 }
 function addManualFlow() {
   const status = document.getElementById('manStatus');
@@ -616,8 +626,8 @@ function estimateDay(day) {
   const samples = flowSamples.filter(r => r.day === day);
   const dc = dayCfg(day);
   const initial = dc ? (parseInt(dc.initial, 10) || 0) : 0;
-  const res = { day, win, initial, hasIn: false, hasOut: false, totIn: 0, totOut: 0, grid: [], peak: null, peakT: null,
-    coverIn: 0, coverOut: 0, nIn: 0, nOut: 0, gaps: [], samples };
+  const res = { day, win, initial, H: { rows: [], tot: 0, err: null, cv2G: null, nCV: 0 }, hasIn: false, hasOut: false, totIn: 0, totOut: 0, grid: [], peak: null, peakT: null,
+    coverIn: 0, coverOut: 0, nIn: 0, nOut: 0, gaps: [], samples, inPoints: [], occApprox: false, stay: null };
   if (!win) return res;
   // curvas de ritmo por puerta
   const byPoint = {};
@@ -639,22 +649,37 @@ function estimateDay(day) {
     const covered = p.list.reduce((a, s) => a + s.minutes, 0);
     if (p.kind === 'salida') { res.hasOut = true; res.nOut += p.list.length; res.coverOut = Math.max(res.coverOut, covered); }
     else { res.hasIn = true; res.nIn += p.list.length; res.coverIn = Math.max(res.coverIn, covered); }
+    if (p.kind !== 'salida') res.inPoints.push({ name: p.name, list: p.list, curve });
     return { kind: p.kind, curve };
   });
   const totalMin = (win.t1 - win.t0) / 60000;
   res.coverIn = totalMin ? res.coverIn / totalMin : 0;
   res.coverOut = totalMin ? res.coverOut / totalMin : 0;
+  // entradas: el estimado de cada hora repartido de forma pareja dentro de esa hora (igual que en el Resumen)
+  res.H = hourlyEstimate(res);
+  const inRateAt = t => { const r = res.H.rows.find(x => t >= x.a && t < x.b); return r ? r.E / ((r.b - r.a) / 60000) : 0; };
   // integración en pasos de GRID_MIN minutos
   let cumIn = 0, cumOut = 0;
   res.grid.push({ t: win.t0, cumIn: 0, cumOut: 0, occ: res.hasOut ? initial : null });
   for (let t = win.t0; t < win.t1; t += GRID_MIN * 60000) {
     const step = Math.min(GRID_MIN * 60000, win.t1 - t), mid = t + step / 2, mins = step / 60000;
-    curves.forEach(c => { const v = rateAt(c.curve, mid) * mins; if (c.kind === 'salida') cumOut += v; else cumIn += v; });
+    cumIn += inRateAt(mid) * mins;
+    curves.forEach(c => { if (c.kind === 'salida') cumOut += rateAt(c.curve, mid) * mins; });
     const occ = res.hasOut ? Math.max(0, initial + cumIn - cumOut) : null;
     res.grid.push({ t: t + step, cumIn, cumOut, occ });
   }
   res.totIn = cumIn; res.totOut = cumOut;
-  if (res.hasIn && res.hasOut) {
+  // sin conteos de salida: adentro ≈ los que entraron durante las últimas «duración promedio» horas
+  if (res.hasIn && !res.hasOut) {
+    res.stay = stayHoursFor(day);
+    if (res.stay) {
+      const D = res.stay.v * 3600000;
+      const cumAt = t => { if (t <= win.t0) return 0; const g = gridAt(res, t); return g ? g.cumIn : cumIn; };
+      res.grid.forEach(g => { g.occ = Math.max(0, (g.t - D < win.t0 ? initial : 0) + g.cumIn - cumAt(g.t - D)); });
+      res.occApprox = true;
+    }
+  }
+  if (res.hasIn && (res.hasOut || res.occApprox)) {
     res.grid.forEach(g => { if (res.peak === null || g.occ > res.peak) { res.peak = g.occ; res.peakT = g.t; } });
   }
   return res;
@@ -679,7 +704,7 @@ function renderLive() {
   const inEl = document.getElementById('liveIn'), outEl = document.getElementById('liveOut'), occEl = document.getElementById('liveOcc');
   inEl.textContent = at && est.hasIn ? fmtN(at.cumIn) : '–';
   outEl.textContent = at && est.hasOut ? fmtN(at.cumOut) : '–';
-  const occ = at && est.hasIn && est.hasOut ? at.occ : null;
+  const occ = at && est.hasIn && (est.hasOut || est.occApprox) ? at.occ : null;
   occEl.textContent = occ !== null ? fmtN(occ) : '–';
   updateCapacity(occ);
   // recordatorio: cuánto hace que no se cuenta cada tipo de puerta
@@ -687,8 +712,13 @@ function renderLive() {
   ['entrada', 'salida'].forEach(kind => {
     const last = est.samples.filter(s => s.kind === kind).sort((a, b) => b.endTs.localeCompare(a.endTs))[0];
     if (last) rem.push(`Último conteo de ${kind}: hace ${fmtDur((now - new Date(last.endTs)) / 60000)}.`);
-    else rem.push(`Hoy no hay conteos de ${kind}.`);
+    else if (kind === 'entrada') rem.push('Hoy no hay conteos de entrada.');
   });
+  const lastIn = est.samples.filter(s => s.kind !== 'salida').sort((a, b) => b.startTs.localeCompare(a.startTs))[0];
+  if (lastIn) {
+    const next = new Date(+new Date(lastIn.startTs) + NEXT_COUNT_MIN * 60000);
+    rem.push(next > now ? `Próximo conteo de entrada: a las ${hhmm(next)}.` : `Ya toca el próximo conteo de entrada (era a las ${hhmm(next)}).`);
+  }
   if (!est.win || !est.win.configured) rem.push('Configura la hora de apertura y cierre de hoy en Evento para estimar todo el día.');
   document.getElementById('liveReminder').textContent = rem.join(' ');
 }
@@ -697,7 +727,7 @@ function updateCapacity(occ) {
   const bar = document.getElementById('capBar'), text = document.getElementById('capText'), banner = document.getElementById('capacityBanner');
   if (!cap || occ === null) {
     bar.style.display = 'none'; banner.style.display = 'none';
-    text.textContent = !cap ? 'Define la capacidad máxima en Evento para ver alertas.' : 'Las personas adentro se calculan cuando hay conteos de entrada y de salida.';
+    text.textContent = !cap ? 'Define la capacidad máxima en Evento para ver alertas.' : 'Para ver cuántos hay adentro, escribe la duración supuesta en Evento (o la duración de las encuestas).';
     return;
   }
   const pct = occ / cap * 100;
@@ -710,7 +740,7 @@ function updateCapacity(occ) {
     banner.textContent = `Estimado: ${fmtN(occ)} personas adentro, ${pct.toFixed(0)}% de la capacidad autorizada (${fmtN(cap)}).`;
   } else banner.style.display = 'none';
 }
-function occLine(est) { return est.hasIn && est.hasOut ? est.grid.map(g => ({ t: g.t, v: g.occ })) : []; }
+function occLine(est) { return est.hasIn && (est.hasOut || est.occApprox) ? est.grid.map(g => ({ t: g.t, v: g.occ })) : []; }
 function renderFlowLog() {
   const sel = document.getElementById('flowDayFilter');
   const today = jornadaOf(new Date());
@@ -736,24 +766,23 @@ function renderFlowLog() {
 }
 
 // ============ ENCUESTAS DEL DÍA ============
+function maxEventDays() { return configuredDates().length || 3; }
 function addDaySurvey() {
   const status = document.getElementById('svStatus');
   const day = document.getElementById('svDay').value;
   const n = parseInt(document.getElementById('svN').value, 10);
-  const entriesRaw = document.getElementById('svEntries').value;
-  const firstRaw = document.getElementById('svFirst').value;
   const hoursRaw = document.getElementById('svHours').value;
-  const entries = entriesRaw === '' ? null : parseFloat(entriesRaw);
-  const first = firstRaw === '' ? null : parseInt(firstRaw, 10);
+  const daysRaw = document.getElementById('svDays').value;
   const hours = hoursRaw === '' ? null : parseFloat(hoursRaw);
+  const days = daysRaw === '' ? null : parseFloat(daysRaw);
+  const maxD = maxEventDays();
   if (!day || !(n > 0)) { status.textContent = 'Completa la jornada y cuántas encuestas se hicieron.'; status.className = 'status error'; return; }
-  if (entries !== null && !(entries >= 1)) { status.textContent = 'El promedio de veces que entraron debe ser 1 o más.'; status.className = 'status error'; return; }
-  if (first !== null && (first < 0 || first > n)) { status.textContent = 'Los que están en su primer día no pueden ser más que las encuestas hechas.'; status.className = 'status error'; return; }
-  if (hours !== null && !(hours > 0)) { status.textContent = 'La permanencia debe ser mayor que 0.'; status.className = 'status error'; return; }
-  if (entries === null && first === null && hours === null) { status.textContent = 'Escribe al menos un dato además del número de encuestas.'; status.className = 'status error'; return; }
-  daySurveys.push({ id: uid('sv'), day, n, entries, first, hours, updatedAt: new Date().toISOString() });
+  if (hours !== null && !(hours > 0 && hours <= 24)) { status.textContent = 'La duración debe estar entre 0 y 24 horas.'; status.className = 'status error'; return; }
+  if (days !== null && !(days >= 1 && days <= maxD)) { status.textContent = `El promedio de días debe estar entre 1 y ${maxD}.`; status.className = 'status error'; return; }
+  if (hours === null && days === null) { status.textContent = 'Escribe la duración o el promedio de días.'; status.className = 'status error'; return; }
+  daySurveys.push({ id: uid('sv'), day, n, hours, days, updatedAt: new Date().toISOString() });
   saveDaySurveys();
-  ['svN', 'svEntries', 'svFirst', 'svHours'].forEach(id => document.getElementById(id).value = '');
+  ['svN', 'svHours', 'svDays'].forEach(id => document.getElementById(id).value = '');
   status.textContent = 'Datos guardados.'; status.className = 'status ok';
   renderSurveys();
 }
@@ -764,14 +793,17 @@ function deleteDaySurvey(id) {
 // combina las filas de una jornada ponderando por número de encuestas
 function surveyOfDay(day) {
   const rows = daySurveys.filter(r => r.day === day);
-  const wavg = key => { const rs = rows.filter(r => r[key] !== null && r[key] !== undefined); const n = rs.reduce((a, r) => a + r.n, 0); return n ? { v: rs.reduce((a, r) => a + r[key] * r.n, 0) / n, n } : null; };
-  const firstRows = rows.filter(r => r.first !== null && r.first !== undefined);
-  const firstN = firstRows.reduce((a, r) => a + r.n, 0);
-  return {
-    n: rows.reduce((a, r) => a + r.n, 0),
-    entries: wavg('entries'), hours: wavg('hours'),
-    first: firstN ? { x: firstRows.reduce((a, r) => a + r.first, 0), n: firstN } : null
-  };
+  const wavg = key => { const rs = rows.filter(r => typeof r[key] === 'number'); const n = rs.reduce((a, r) => a + r.n, 0); return n ? { v: rs.reduce((a, r) => a + r[key] * r.n, 0) / n, n } : null; };
+  return { n: rows.reduce((a, r) => a + r.n, 0), hours: wavg('hours'), days: wavg('days') };
+}
+// duración promedio para estimar cuántos hay adentro: la del día, si no la del día anterior más cercano, si no la supuesta
+function stayHoursFor(day) {
+  const own = surveyOfDay(day).hours;
+  if (own) return { v: own.v, src: 'encuesta del día' };
+  const prev = [...new Set(daySurveys.map(r => r.day))].filter(d => d < day).sort().reverse().find(d => surveyOfDay(d).hours);
+  if (prev) return { v: surveyOfDay(prev).hours.v, src: 'encuesta del ' + prev };
+  if (eventCfg.stayHours > 0) return { v: eventCfg.stayHours, src: 'duración supuesta' };
+  return null;
 }
 function renderSurveys() {
   const days = [...new Set(daySurveys.map(r => r.day))].sort();
@@ -779,32 +811,85 @@ function renderSurveys() {
   document.getElementById('svDayBody').innerHTML = days.map(d => {
     const s = surveyOfDay(d);
     return `<tr><td>${d}${dayLabel(d)}</td><td class="num">${s.n}</td>
-      <td class="num">${s.entries ? s.entries.v.toFixed(2) : '–'}</td>
-      <td class="num">${s.first ? (s.first.x / s.first.n * 100).toFixed(0) + '%' : '–'}</td>
-      <td class="num">${s.hours ? s.hours.v.toFixed(1) : '–'}</td></tr>`;
+      <td class="num">${s.hours ? s.hours.v.toFixed(1) : '–'}</td>
+      <td class="num">${s.days ? s.days.v.toFixed(2) : '–'}</td></tr>`;
   }).join('');
   document.getElementById('svRecBody').innerHTML = [...daySurveys].sort((a, b) => b.day.localeCompare(a.day)).map(r => `
-    <tr><td>${r.day}</td><td class="num">${r.n}</td><td class="num">${r.entries ?? '–'}</td><td class="num">${r.first ?? '–'}</td><td class="num">${r.hours ?? '–'}</td>
+    <tr><td>${r.day}</td><td class="num">${r.n}</td><td class="num">${r.hours ?? '–'}</td><td class="num">${r.days ?? '–'}</td>
     <td><button class="secondary small" onclick="deleteDaySurvey('${r.id}')">×</button></td></tr>`).join('');
 }
 
 // ============ RESUMEN ============
-function wilson(x, n, z = 1.96) {
-  if (!n) return null;
-  const p = x / n, den = 1 + z * z / n;
-  const c = (p + z * z / (2 * n)) / den;
-  const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den;
-  return { p, lo: Math.max(0, c - h), hi: Math.min(1, c + h) };
+// Entradas hora por hora, con su error. Ver «Cómo se calcula» en la pestaña Resumen.
+function hourlyEstimate(est) {
+  const out = { rows: [], tot: 0, err: null, cv2G: null, nCV: 0 };
+  if (!est.win || !est.hasIn) return out;
+  const { t0, t1 } = est.win;
+  const first = new Date(t0); first.setMinutes(0, 0, 0);
+  const slots = [];
+  for (let s = first.getTime(); s < t1; s += 3600000) {
+    const a = Math.max(s, t0), b = Math.min(s + 3600000, t1);
+    if (b > a) slots.push({ a, b, openMin: (b - a) / 60000 });
+  }
+  const cells = [];
+  est.inPoints.forEach(pt => {
+    slots.forEach((sl, i) => {
+      const smp = pt.list.filter(x => { const m = (+new Date(x.startTs) + +new Date(x.endTs)) / 2; return m >= sl.a && m < sl.b; });
+      const N = sl.openMin / BLOCK_MIN;
+      const cell = { i, n: smp.length, N, nb: 0, cv2: null, E: 0, counted: 0, minutes: 0 };
+      if (smp.length) {
+        cell.counted = smp.reduce((a, x) => a + x.count, 0);
+        cell.minutes = smp.reduce((a, x) => a + x.minutes, 0);
+        cell.E = cell.counted / cell.minutes * sl.openMin;
+        cell.nb = Math.min(N, cell.minutes / BLOCK_MIN);
+        if (smp.length >= 2) {
+          const r = smp.map(x => x.count / x.minutes);
+          const mean = r.reduce((a, v) => a + v, 0) / r.length;
+          const varr = r.reduce((a, v) => a + (v - mean) ** 2, 0) / (r.length - 1);
+          if (mean > 0) cell.cv2 = varr / mean ** 2;
+        }
+      } else {
+        // hora sin conteo: ritmo interpolado entre los conteos de antes y de después
+        for (let t = sl.a; t < sl.b; t += 60000) { const st = Math.min(60000, sl.b - t); cell.E += rateAt(pt.curve, t + st / 2) * st / 60000; }
+      }
+      cells.push(cell);
+    });
+  });
+  const cvs = cells.filter(c => c.cv2 !== null).map(c => c.cv2);
+  out.nCV = cvs.length;
+  out.cv2G = cvs.length ? cvs.reduce((a, v) => a + v, 0) / cvs.length : null;
+  cells.forEach(c => {
+    if (out.cv2G === null) { c.rel = null; return; }
+    const nb = c.n ? c.nb : 1;
+    c.useOwn = c.cv2 !== null && c.cv2 > out.cv2G;
+    const cv2 = c.useOwn ? c.cv2 : out.cv2G;
+    c.rel = Math.sqrt(cv2 * Math.max(0, 1 - nb / c.N) / nb);
+  });
+  out.rows = slots.map((sl, i) => {
+    const cs = cells.filter(c => c.i === i);
+    const E = cs.reduce((a, c) => a + c.E, 0);
+    const err = out.cv2G === null ? null : Math.sqrt(cs.reduce((a, c) => a + (c.E * c.rel) ** 2, 0));
+    return { a: sl.a, b: sl.b, E, err, n: cs.reduce((a, c) => a + c.n, 0), interp: cs.some(c => !c.n),
+      useOwn: cs.some(c => c.useOwn), cv2: cs.length === 1 ? cs[0].cv2 : null };
+  });
+  out.tot = out.rows.reduce((a, r) => a + r.E, 0);
+  out.err = out.cv2G === null ? null : Math.sqrt(out.rows.reduce((a, r) => a + r.err ** 2, 0));
+  return out;
 }
 function computeDay(day) {
   const est = estimateDay(day);
+  const H = est.H;
   const sv = surveyOfDay(day);
-  const isFirst = firstEventDay() === day;
-  const m = sv.entries ? sv.entries.v : null;
-  const asistencia = est.hasIn && m ? est.totIn / m : null;
-  const qW = isFirst ? { p: 1, lo: 1, hi: 1 } : (sv.first ? wilson(sv.first.x, sv.first.n) : null);
-  const nuevos = asistencia !== null && qW ? { c: asistencia * qW.p, lo: asistencia * qW.lo, hi: asistencia * qW.hi } : null;
-  // promedio de personas adentro durante el horario (requiere conteos de salida)
+  const maxD = maxEventDays();
+  const relE = H.err !== null && H.tot > 0 ? H.err / H.tot : null;
+  let uni = null;
+  if (est.hasIn && sv.days) {
+    const mu = sv.days.v;
+    const relMu = Math.sqrt(Math.max(0, (mu - 1) * (maxD - mu)) / sv.days.n) / mu;
+    const c = H.tot / mu;
+    uni = { c, mu, relMu, relE, err: relE === null ? null : c * Math.sqrt(relE ** 2 + relMu ** 2) };
+  }
+  // contraste por duración (solo si hay conteos de salida reales)
   let occAvg = null;
   if (est.hasIn && est.hasOut && est.grid.length > 1) {
     let area = 0, dur = 0;
@@ -813,10 +898,25 @@ function computeDay(day) {
   }
   const durH = est.win ? (est.win.t1 - est.win.t0) / 3600000 : null;
   const asistPerm = occAvg !== null && sv.hours && durH ? occAvg * durH / sv.hours.v : null;
-  return { day, est, sv, isFirst, m, asistencia, qW, nuevos, occAvg, durH, asistPerm };
+  return { day, est, H, sv, uni, relE, occAvg, durH, asistPerm };
 }
-function rangeTxt(o) { return `${fmtN(o.c)} <span class="hint">(${fmtN(o.lo)}–${fmtN(o.hi)})</span>`; }
+// número con su intervalo: estimado (desde – hasta · ±%)
+function ivTxt(c, err) {
+  if (err === null || err === undefined) return `${fmtN(c)} <span class="hint">(sin margen de error todavía)</span>`;
+  const lo = Math.max(0, c - Z * err), hi = c + Z * err;
+  return `${fmtN(c)} <span class="hint">(${fmtN(lo)} a ${fmtN(hi)} · ±${c > 0 ? (Z * err / c * 100).toFixed(1) : '0'}%)</span>`;
+}
 function line(label, value, cls) { return `<div class="totalline${cls ? ' ' + cls : ''}"><span>${label}</span><span>${value}</span></div>`; }
+function hourTable(H) {
+  const rows = H.rows.map(r => {
+    const lo = r.err === null ? null : Math.max(0, r.E - Z * r.err), hi = r.err === null ? null : r.E + Z * r.err;
+    const tag = r.interp ? ' <span class="tag">sin conteo</span>' : (r.useOwn ? ' <span class="tag">error propio</span>' : '');
+    return `<tr><td>${hhmm(new Date(r.a))}–${hhmm(new Date(r.b))}${tag}</td><td class="num">${r.n}</td><td class="num">${fmtN(r.E)}</td>
+      <td class="num">${lo === null ? '–' : fmtN(lo) + ' a ' + fmtN(hi)}</td>
+      <td class="num">${r.err === null || !r.E ? '–' : '±' + (Z * r.err / r.E * 100).toFixed(0) + '%'}</td></tr>`;
+  }).join('');
+  return `<table style="margin:8px 0"><thead><tr><th>Hora</th><th class="num">Conteos</th><th class="num">Entradas</th><th class="num">Intervalo</th><th class="num">±</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
 function renderResumen() {
   const days = [...new Set([...getDataDays()])].sort();
   const sel = document.getElementById('resumenDateFilter');
@@ -831,36 +931,37 @@ function renderResumen() {
   const stats = days.map(computeDay);
   const show = sel.value === 'all' ? stats : stats.filter(s => s.day === sel.value);
   dailyEl.innerHTML = show.map(s => {
-    const E = s.est, L = [];
+    const E = s.est, H = s.H, L = [];
     if (!E.hasIn) L.push('<div class="status">Sin conteos de entrada en esta jornada.</div>');
     else {
       if (!E.win.configured) L.push('<div class="status">Falta la hora de apertura y cierre de esta jornada en Evento. Por ahora solo se calcula entre el primer y el último conteo.</div>');
-      L.push(line(`Entradas estimadas <span class="hint">(${E.nIn} conteos, cubren ${(E.coverIn * 100).toFixed(0)}% del horario)</span>`, fmtN(E.totIn)));
+      L.push(hourTable(H));
+      if (H.cv2G === null) L.push('<div class="status">Para calcular el margen de error necesitas al menos una hora con 2 conteos o más.</div>');
+      else L.push(`<div class="hint">Irregularidad global del día: ${H.cv2G.toFixed(3)} (promedio de ${H.nCV} hora${H.nCV === 1 ? '' : 's'} con 2 conteos o más).</div>`);
+      L.push(line(`Entradas del día = personas del día <span class="hint">(${E.nIn} conteos)</span>`, ivTxt(H.tot, H.err), 'strong'));
       if (E.hasOut) L.push(line(`Salidas estimadas <span class="hint">(${E.nOut} conteos)</span>`, fmtN(E.totOut)));
       if (E.peak !== null) {
-        L.push(line('Máximo de personas adentro (estimado)', `${fmtN(E.peak)} <span class="hint">a las ${hhmm(new Date(E.peakT))}</span>`));
+        L.push(line(`Máximo de personas adentro (aprox.)${E.occApprox ? ` <span class="hint">(duración ${E.stay.v.toFixed(1)} h, ${E.stay.src})</span>` : ''}`, `${fmtN(E.peak)} <span class="hint">a las ${hhmm(new Date(E.peakT))}</span>`));
         if (eventCfg.capacity) L.push(line('Máximo vs. capacidad', `${(E.peak / eventCfg.capacity * 100).toFixed(0)}%`));
-      } else L.push('<div class="hint">Sin conteos de salida: no se puede saber cuántas personas hay adentro al mismo tiempo. Para eso, cuenta también la salida.</div>');
-      if (E.hasOut && E.totOut > E.totIn) L.push('<div class="status">Las salidas estimadas superan a las entradas. Seguramente hay pocos conteos de salida o se hicieron solo en un momento de mucha salida. Cuenta las salidas en más momentos del día.</div>');
-      E.gaps.forEach(g => L.push(`<div class="hint">⚠ ${escapeHtml(g.name)}: ${fmtDur(g.min)} sin contar (${hhmm(new Date(g.from))}–${hhmm(new Date(g.to))}).</div>`));
+      } else L.push('<div class="hint">Para ver cuántos hay adentro, falta la duración promedio (encuesta o duración supuesta en Evento).</div>');
+      if (E.hasOut && E.totOut > E.totIn) L.push('<div class="status">Las salidas estimadas superan a las entradas. Seguramente hay pocos conteos de salida. Cuenta las salidas en más momentos del día.</div>');
+      E.gaps.filter(g => !E.inPoints.every(p => p.name !== g.name)).forEach(g => L.push(`<div class="hint">⚠ ${escapeHtml(g.name)}: ${fmtDur(g.min)} sin contar (${hhmm(new Date(g.from))}–${hhmm(new Date(g.to))}).</div>`));
     }
     if (s.sv.n) {
-      const parts = [`n=${s.sv.n}`];
-      if (s.m) parts.push(`entran ${s.m.toFixed(2)} veces`);
-      if (s.sv.first) parts.push(`${(s.sv.first.x / s.sv.first.n * 100).toFixed(0)}% primer día`);
-      if (s.sv.hours) parts.push(`${s.sv.hours.v.toFixed(1)} h de permanencia`);
+      const parts = [`${s.sv.n} encuestas`];
+      if (s.sv.hours) parts.push(`${s.sv.hours.v.toFixed(1)} h adentro`);
+      if (s.sv.days) parts.push(`viene ${s.sv.days.v.toFixed(2)} días`);
       L.push(line('Encuestas', parts.join(' · ')));
     }
-    if (s.asistencia !== null) L.push(line('Personas distintas del día', fmtN(s.asistencia), 'strong'));
-    else if (E.hasIn) L.push(line('Personas distintas del día', `≤ ${fmtN(E.totIn)}`) + '<div class="hint">Falta el promedio de veces que entraron (encuestas). Las entradas son el máximo posible.</div>');
-    if (s.isFirst) L.push('<div class="hint">Primer día del evento: todos cuentan como nuevos.</div>');
-    if (s.nuevos) L.push(line('Nuevos en el evento', rangeTxt(s.nuevos)));
-    else if (s.asistencia !== null && !s.isFirst) L.push('<div class="hint">Falta cuántos dijeron que es su primer día (encuestas).</div>');
-    if (s.asistPerm !== null) L.push(line(`Contraste por permanencia <span class="hint">(adentro en promedio ${fmtN(s.occAvg)} × ${s.durH.toFixed(1)} h ÷ ${s.sv.hours.v.toFixed(1)} h)</span>`, fmtN(s.asistPerm)));
+    if (s.uni) {
+      L.push(line(`Asistentes únicos que aporta el día <span class="hint">(${fmtN(H.tot)} ÷ ${s.uni.mu.toFixed(2)} días)</span>`, ivTxt(s.uni.c, s.uni.err), 'strong'));
+      L.push(`<div class="hint">Error del conteo ${s.relE === null ? '–' : (s.relE * 100).toFixed(1) + '%'} · error de la encuesta ${(s.uni.relMu * 100).toFixed(1)}% · juntos ${s.uni.err === null ? '–' : (s.uni.err / s.uni.c * 100).toFixed(1) + '%'} (el intervalo es ± 2 veces eso).</div>`);
+    } else if (E.hasIn) L.push('<div class="hint">Falta el promedio de días que viene cada persona (encuestas) para calcular los únicos.</div>');
+    if (s.asistPerm !== null) L.push(line(`Contraste por duración <span class="hint">(adentro en promedio ${fmtN(s.occAvg)} × ${s.durH.toFixed(1)} h ÷ ${s.sv.hours.v.toFixed(1)} h)</span>`, fmtN(s.asistPerm)));
     return `<div class="zone-row" style="display:block; padding:12px 0">
       <div class="zone-name">${s.day}${dayLabel(s.day)}</div>
       ${configuredDates().length && !configuredDates().includes(s.day) ? '<div class="status">Esta fecha no es una jornada del evento (por ejemplo, una prueba). No se suma a los totales del evento.</div>' : ''}
-      ${E.hasIn && E.hasOut ? `<canvas class="dayChart" data-day="${s.day}" style="width:100%; height:150px; margin:6px 0"></canvas>` : ''}
+      ${E.peak !== null ? `<canvas class="dayChart" data-day="${s.day}" style="width:100%; height:150px; margin:6px 0"></canvas>` : ''}
       ${L.join('')}</div>`;
   }).join('');
   dailyEl.querySelectorAll('canvas.dayChart').forEach(cv => {
@@ -868,26 +969,25 @@ function renderResumen() {
     drawTimeChart(cv, occLine(s.est), eventCfg.capacity);
   });
 
-  // evento completo
-  // si hay fechas configuradas, solo cuentan esas jornadas (las pruebas en otras fechas no se suman)
+  // evento completo: si hay fechas configuradas, solo cuentan esas jornadas
   const cfgDays = configuredDates();
   const withIn = stats.filter(s => s.est.hasIn && (!cfgDays.length || cfgDays.includes(s.day)));
-  const totIn = withIn.reduce((a, s) => a + s.est.totIn, 0);
+  const sumSq = arr => arr.some(v => v === null) ? null : Math.sqrt(arr.reduce((a, v) => a + v * v, 0));
+  const totIn = withIn.reduce((a, s) => a + s.H.tot, 0);
+  const errIn = sumSq(withIn.map(s => s.H.err));
   const peak = withIn.reduce((m, s) => s.est.peak !== null && s.est.peak > m.v ? { v: s.est.peak, day: s.day } : m, { v: 0, day: null });
-  const missingAsis = withIn.filter(s => s.asistencia === null).map(s => s.day);
-  const missingNuevos = withIn.filter(s => !s.nuevos).map(s => s.day);
-  const visitas = withIn.reduce((a, s) => a + (s.asistencia || 0), 0);
-  const unicos = withIn.reduce((a, s) => s.nuevos ? { c: a.c + s.nuevos.c, lo: a.lo + s.nuevos.lo, hi: a.hi + s.nuevos.hi } : a, { c: 0, lo: 0, hi: 0 });
+  const missingUni = withIn.filter(s => !s.uni).map(s => s.day);
+  const uniTot = withIn.reduce((a, s) => a + (s.uni ? s.uni.c : 0), 0);
+  const uniErr = missingUni.length ? null : sumSq(withIn.map(s => s.uni.err));
   const notCounted = cfgDays.filter(d => !withIn.some(s => s.day === d));
   let html = line('Jornadas con conteo de entrada', `${withIn.length}${cfgDays.length ? ' de ' + cfgDays.length : ''}`);
-  html += line('Entradas estimadas (todas las jornadas)', fmtN(totIn));
-  if (peak.day) html += line('Máximo de personas adentro', `${fmtN(peak.v)} <span class="hint">(${peak.day})</span>`);
-  html += line('Suma de personas de cada día (visitas)', withIn.length && !missingAsis.length ? fmtN(visitas) : '—');
-  html += line('Asistentes únicos del evento', withIn.length && !missingNuevos.length ? rangeTxt(unicos) : '—', 'strong');
-  if (missingAsis.length) html += `<div class="status">Falta el promedio de veces que entraron en: ${missingAsis.join(', ')}.</div>`;
-  else if (missingNuevos.length) html += `<div class="status">Falta cuántos están en su primer día en: ${missingNuevos.join(', ')}.</div>`;
+  html += line('Entradas de todas las jornadas (personas sumando cada día)', withIn.length ? ivTxt(totIn, errIn) : '—');
+  if (peak.day) html += line('Máximo de personas adentro (aprox.)', `${fmtN(peak.v)} <span class="hint">(${peak.day})</span>`);
+  html += line('Asistentes únicos del evento', withIn.length && !missingUni.length ? ivTxt(uniTot, uniErr) : '—', 'strong');
+  if (withIn.length) html += '<div class="hint">Error del total = √(error día 1² + error día 2² + error día 3²). El intervalo es ± 2 veces ese error.</div>';
+  if (missingUni.length) html += `<div class="status">Falta el promedio de días (encuestas) en: ${missingUni.join(', ')}.</div>`;
   if (notCounted.length) html += `<div class="status">Jornadas configuradas sin conteo de entrada: ${notCounted.join(', ')}. Los totales quedan incompletos.</div>`;
-  if (!cfgDays.length) html += '<div class="hint">Configura las fechas en Evento para que la app sepa cuál es el primer día.</div>';
+  if (!cfgDays.length) html += '<div class="hint">Configura las fechas en Evento.</div>';
   eventEl.innerHTML = html;
 }
 
@@ -902,7 +1002,7 @@ function drawTimeChart(canvas, lineData, capacity) {
   ctx.clearRect(0, 0, w, h);
   const all = lineData;
   ctx.fillStyle = '#b8ad97'; ctx.font = '11px sans-serif';
-  if (!all.length) { ctx.textAlign = 'center'; ctx.fillText('Se necesitan conteos de entrada y de salida', w / 2, h / 2); return; }
+  if (!all.length) { ctx.textAlign = 'center'; ctx.fillText('Faltan conteos de entrada o la duración promedio', w / 2, h / 2); return; }
   const tMin = Math.min(...all.map(p => p.t)), tMax = Math.max(...all.map(p => p.t));
   const vals = [...lineData.map(p => p.v), 0];
   if (capacity) vals.push(capacity);
