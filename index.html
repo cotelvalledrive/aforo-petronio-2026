@@ -102,7 +102,7 @@
 <div class="panel active" id="panel-puerta">
   <div class="card">
     <h2>Conteo por ratos</h2>
-    <div class="hint">Párate en la entrada, toca <strong>Empezar</strong> y marca +1 por cada persona que entre durante <strong>5 minutos</strong> (el reloj se pone verde). Luego toca <strong>Terminar</strong>. Repite cada 15 minutos (por ejemplo a las :00, :15, :30 y :45). La app calcula el resto de cada hora y su margen de error.</div>
+    <div class="hint">Párate en la entrada, toca <strong>Empezar</strong> y marca +1 por cada persona que entre durante <strong>5 minutos</strong> (el reloj se pone verde). Luego toca <strong>Terminar</strong>. Repite cada 30 minutos (a las :00 y a las :30): 2 conteos por hora. La app calcula el resto de cada hora y su margen de error.</div>
 
     <div id="idleBox">
       <label>¿Dónde vas a contar?</label>
@@ -307,7 +307,7 @@ const DAY_CUTOFF_HOUR = 5;           // antes de esta hora, el registro pertenec
 const GRID_MIN = 5;                  // resolución de la curva estimada (minutos)
 const GAP_WARN_MIN = 90;             // avisar si pasa más de esto sin contar una puerta
 const BLOCK_MIN = 5;                 // duración de cada conteo (minutos)
-const NEXT_COUNT_MIN = 15;           // cada cuánto empezar un conteo
+const NEXT_COUNT_MIN = 30;           // cada cuánto empezar un conteo
 const Z = 2;                         // intervalo = estimado ± 2 × error
 
 const DEFAULT_CONFIG = {

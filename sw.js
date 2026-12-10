@@ -2,7 +2,7 @@
 // Solo administra y limpia sus propias cachés (prefijo CACHE_PREFIX).
 // Cambia CACHE_VERSION cada vez que publiques una versión nueva del HTML.
 const CACHE_PREFIX = 'aforo-cana-';
-const CACHE_VERSION = 'v20261208-5';
+const CACHE_VERSION = 'v20261210-1';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const APP_ASSETS = [
   './',
